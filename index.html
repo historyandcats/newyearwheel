@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодняя нарешка</title>
+<meta name="claude:search" content="Новогодняя игра-колесо для вебинара по истории на морозном фоне с падающими снежинками. Девять делений: пять с готовыми тестовыми заданиями ЕГЭ (первые князья, реформы XIX века, русско-шведские войны, московские князья, «Квакс в мешке» по всеобщей истории) и четыре, которые ведущий вписывает, нажав на деление. Выпавшая тема открывает тест на 15 минут с проверкой по системе оценивания ЕГЭ или окно «Объясни тему». Похоже на «Поле чудес».">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Lazydog;src:url(assets/fonts/Lazydog.ttf)}
+:root{color-scheme:light;--navy:#252a68;--or:#f36d15;--ye:#feac00;--cream:#fff0e7;--cream2:#feefe6;--ink:#252a68;--mut:#6a6e93;--ok:#2f8f5b;--line:#f1d9c8;--hand:Lazydog,Nunito,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+[hidden]{display:none!important}
+body{color:var(--ink);font:700 16px/1.5 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip;background:#1d2257}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.05}
+.scene{position:relative;min-height:max(100vh,660px);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;
+ background:radial-gradient(75% 60% at 50% 42%,#343c8a 0%,#252a68 55%,#1c2052 100%)}
+.layer{position:absolute;inset:0;pointer-events:none}
+#snowB,#snowF{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#snowB{z-index:1}#snowF{z-index:7}
+.stars{z-index:0}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff0e7;animation:tw 3.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.8}}
+.hills{z-index:1;top:auto;height:40%}
+.hills svg,.drift svg{width:100%;height:100%;display:block}
+.drift{z-index:4;top:auto;height:19%}
+.top{position:absolute;left:0;right:0;top:0;height:clamp(120px,15vw,190px);z-index:6;pointer-events:none}
+.top svg{width:100%;height:100%;display:block;overflow:visible}
+.bulb{animation:chase 2.4s ease-in-out infinite}
+.halo{animation:halo 2.4s ease-in-out infinite}
+@keyframes chase{0%,100%{opacity:.45}40%{opacity:1}}
+@keyframes halo{0%,100%{opacity:0}40%{opacity:.85}}
+.head{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;padding-top:clamp(70px,7.6vw,100px);text-align:center}
+.lk{position:absolute;z-index:8;left:50%;top:10px;transform:translateX(-50%);height:34px;width:auto;background:#fefdfd;border-radius:12px;padding:3px 9px}
+h1{font-size:clamp(34px,4.6vw,56px);color:#fefdfd;margin-top:0;text-shadow:0 4px 0 #1c2052}
+.pill{display:inline-block;margin-top:8px;background:var(--or);color:#fefdfd;border-radius:999px;padding:5px 20px;font-size:clamp(15px,2vw,19px);font-weight:800}
+.wheelbox{position:relative;z-index:3;margin:4px auto 0;width:min(700px,94vw,calc((100vh - 262px)/1.12));min-width:290px}
+.wheelbox svg{display:block;width:100%;height:auto;overflow:visible}
+#rot{transform-origin:0 0;transition:transform 5.4s cubic-bezier(.12,.72,.08,1)}
+.seg{cursor:pointer}
+.seg text{font:900 16px Nunito,sans-serif;pointer-events:none}
+.seg.empty text{font-style:italic;opacity:1}
+.seg.empty path{opacity:.32}
+.seg.empty:hover path{opacity:.5}
+.seg path{stroke:#fff0e7;stroke-width:2.5}
+.seg:hover path{filter:brightness(1.08)}
+.seg:focus{outline:none}.seg:focus-visible path{stroke:#fefdfd;stroke-width:6}
+.seg.played path{opacity:.4}
+#hub{cursor:pointer}
+#hub:focus-visible circle{stroke:#fefdfd;stroke-width:7}
+.hubt{font:400 34px Lazydog,Nunito,sans-serif;fill:#fefdfd;pointer-events:none;paint-order:stroke;stroke:#252a68;stroke-width:5px;stroke-linejoin:round}
+#hub .pulse{opacity:0;transform-box:fill-box;transform-origin:center}
+#hub.ready .pulse{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.35);opacity:0}}
+#hub:hover circle[r="64"]{filter:brightness(1.08)}
+#hub.ready{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.04)}}
+#hub{transform-box:fill-box;transform-origin:center}
+.props{position:absolute;z-index:5;bottom:6%;pointer-events:none;width:clamp(230px,28vw,410px)}
+.props svg{display:block;width:100%;height:auto;overflow:visible}
+.pl{left:clamp(90px,11vw,170px)}.pr{right:1%}
+.cat{position:absolute;z-index:5;left:clamp(6px,1.5vw,30px);bottom:calc(6% + 4px);width:clamp(120px,13vw,190px);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(20,24,63,.22))}
+.ctrl{position:relative;z-index:8;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:auto;padding:8px 16px 16px;max-width:980px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 20px;border-radius:999px;border:0;font:800 16px Nunito,sans-serif;color:#252a68;background:#fefdfd;box-shadow:0 6px 16px -8px rgba(20,24,63,.45);white-space:nowrap}
+.chip.go{background:#252a68;color:#fff0e7;cursor:pointer;transition:transform .12s,background .2s}
+.chip.go:not([disabled]):hover{background:#323a86;transform:translateY(-1px)}
+.chip.go[disabled]{background:#d9d4e6;color:#6a6e93;cursor:not-allowed;box-shadow:none}
+.chip.ghost{background:#fff0e7;color:#6a6e93;cursor:pointer;font-weight:700}
+.chip.ghost:hover{color:#252a68}
+#score:empty{display:none}
+#score b{font-family:var(--hand);font-weight:400;font-size:22px;color:#f36d15;margin:0 2px}
+@media(max-width:560px){.chip{height:42px;font-size:14px;padding:0 14px;white-space:normal;text-align:center}#hint{order:-1;width:100%}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--navy);color:#fff;border-radius:16px;padding:12px 20px;max-width:min(520px,92vw);text-align:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:0 34px;border-radius:999px;border:0;font-family:var(--hand);font-size:27px;box-shadow:0 6px 0 rgba(37,42,104,.28);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.b-or{background:var(--or);color:#fff}.b-nv{background:var(--navy);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--navy);color:#fff;border-radius:16px;padding:12px 20px;max-width:min(520px,92vw);text-align:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(20,22,60,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.box{width:min(900px,100%);max-height:100%;overflow:auto;background:var(--cream);border:4px solid var(--navy);border-radius:26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.box.narrow{width:min(520px,100%)}
+.mh{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mh h2{font-size:clamp(24px,3.4vw,32px);flex:1}
+.timer{font:400 26px Lazydog,Nunito,sans-serif;background:var(--or);border-radius:999px;padding:2px 16px}
+.timer.low{background:var(--ye);color:var(--navy)}
+.tot{font-weight:800;font-size:15px;opacity:.9}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;line-height:1}
+.mb{padding:18px}
+.intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.intro img{width:170px}
+.intro h3{font-size:clamp(30px,5vw,46px);color:var(--or)}
+.intro p{margin:6px 0 14px;font-size:18px}
+.edit{text-align:center}
+.edit img{width:130px}
+.edit input{width:100%;font:800 20px Nunito,sans-serif;color:var(--navy);border:3px solid var(--navy);border-radius:16px;padding:12px 16px;margin:10px 0 16px;background:#fff;text-align:center}
+.edit p{margin:0;color:var(--mut)}
+.task{background:#fff;border:3px solid var(--navy);border-radius:20px;padding:16px;margin-bottom:16px}
+.tq{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tn{background:var(--navy);color:#fff;border-radius:10px;padding:2px 10px;font-weight:900;white-space:nowrap}
+.tp{color:var(--mut);font-size:14px;white-space:nowrap}
+.task p.q{margin:8px 0 10px;font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols h4,.opt h4{margin:0 0 4px;font-size:13px;letter-spacing:.02em;color:var(--mut)}
+.cols ol,.opt ol{margin:0;padding:0;list-style:none}
+.cols li,.opt li{padding:3px 0;font-weight:700}
+.cols li b,.opt li b{color:var(--or);margin-right:6px}
+.opt ol{columns:2;column-gap:18px}
+.tbl{overflow-x:auto;margin:10px 0}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+.tbl th,.tbl td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--cream2);font-size:12px;color:var(--mut)}
+.gap{display:inline-block;background:var(--ye);color:var(--navy);border-radius:8px;padding:0 10px;font-weight:900}
+.ans{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.cells{display:flex;gap:6px;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cell span{font-size:13px;color:var(--mut);font-weight:900}
+.cell input{width:46px;height:52px;text-align:center;font:900 24px Nunito,sans-serif;color:var(--navy);border:3px solid var(--navy);border-radius:12px;background:#fff}
+.cell input.ok{border-color:var(--ok);background:#e6f4ec}
+.cell input.bad{border-color:var(--or);background:#fde4d4}
+.cell i{font-style:normal;font-size:13px;color:var(--ok);font-weight:900;min-height:18px}
+.sm{border:2px solid var(--navy);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;white-space:nowrap}
+.res{font-weight:900;font-size:17px}
+.res.full{color:var(--ok)}.res.part,.res.zero{color:var(--or)}
+.sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:3px dashed var(--or);border-radius:20px;padding:14px 18px}
+.sumbar b{font-family:var(--hand);font-weight:400;font-size:30px;color:var(--or)}
+.explain{text-align:center;padding:10px 0}
+.explain img{width:190px}
+.explain .topic{font-family:var(--hand);font-size:clamp(34px,6vw,56px);color:var(--or);line-height:1.05;margin:8px 0 6px;overflow-wrap:anywhere}
+.explain p{font-size:18px;margin:0 0 18px}
+@media(max-width:760px){.props{width:42vw;bottom:4%}.pl{left:20vw}.cat{width:22vw;bottom:4%}}
+.mh{position:sticky}
+.mh .hi{width:56px;height:56px;object-fit:contain;margin:-6px 0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.timer{display:inline-flex;align-items:center;gap:6px}
+.timer img{width:26px;height:26px;object-fit:contain;margin:-4px 0}
+.task{position:relative}
+.task .ti{position:absolute;right:12px;top:-18px;width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(37,42,104,.25));pointer-events:none}
+.task .tq{padding-right:60px}
+.mb{position:relative}
+.mdeco{position:absolute;right:-6px;top:-10px;width:150px;pointer-events:none;opacity:.95}
+.sumbar .sg{width:84px;margin:-18px 0 -8px}
+.box{background:#fff0e7 radial-gradient(circle at 1px 1px,rgba(37,42,104,.06) 1px,transparent 1.5px) 0 0/18px 18px}
+@media(max-width:560px){.task .ti{width:44px;height:44px;top:-12px}.mdeco{width:90px}}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}.opt ol{columns:1}.intro{grid-template-columns:minmax(0,1fr);text-align:center}.intro img{margin:0 auto;width:120px}.cell input{width:40px;height:48px}}
+#sur{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(60% 55% at 50% 45%,#3a4290 0%,#252a68 60%,#1c2052 100%);overflow:hidden}
+#sur .rays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(254,172,0,.16) 0 9deg,transparent 9deg 22deg);animation:spinr 40s linear infinite;pointer-events:none}
+@keyframes spinr{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#sur .bag{position:relative;width:min(360px,62vw,46vh)}
+#sur .bag svg{width:100%;height:auto;display:block;overflow:visible}
+#sur .kv{position:absolute;left:50%;bottom:44%;width:66%;transform:translate(-50%,40%) scale(.4);opacity:0;animation:pop .9s .5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes pop{to{transform:translate(-50%,0) scale(1);opacity:1}}
+#sur h2{position:relative;font-size:clamp(46px,9vw,110px);color:#feac00;text-shadow:0 5px 0 #f36d15,0 0 40px rgba(254,172,0,.35);margin-top:6px;animation:zoom .7s .9s both}
+@keyframes zoom{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+#sur p{position:relative;color:#fff0e7;font-size:clamp(16px,2.2vw,21px);margin:8px 0 20px;animation:zoom .5s 1.2s both}
+#sur .btn{position:relative;animation:zoom .5s 1.4s both}
+#sur i.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fallc linear forwards}
+@keyframes fallc{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){#sur .rays,#sur .kv,#sur h2,#sur p,#sur .btn,#sur i.cf{animation:none;opacity:1;transform:none}#sur .kv{transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#rot{transition:none}.btn{transition:none}.bulb,.halo,.stars i{animation:none}}
+.expl{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff;border:2px dashed rgba(37,42,104,.18)}.expl h4{margin:0 0 10px;font:400 18px Lazydog,Nunito,sans-serif;color:#f36d15;letter-spacing:.02em}.tl{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.ev{flex:1 1 150px;background:#feefe6;border-radius:12px;padding:8px 12px;color:#252a68;font:600 14px/1.3 Nunito,sans-serif}.ev b{display:block;font:800 17px Nunito,sans-serif;color:#252a68;margin-bottom:2px}.arr{align-self:center;font-style:normal;font-weight:800;color:#f36d15}@media(max-width:600px){.arr{transform:rotate(90deg);width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <div class="layer stars" id="stars" aria-hidden="true"></div>
+  <canvas id="snowB" aria-hidden="true"></canvas>
+  <div class="layer hills" aria-hidden="true"><svg viewBox="0 0 1440 400" preserveAspectRatio="none">
+    <path d="M0 190 C170 130 320 160 470 122 C610 88 760 146 900 116 C1050 84 1190 136 1320 108 C1380 96 1420 100 1440 98 V400 H0Z" fill="#2e3577"/>
+    <path d="M0 190 C170 130 320 160 470 122 C610 88 760 146 900 116 C1050 84 1190 136 1320 108 C1380 96 1420 100 1440 98" fill="none" stroke="#fff0e7" stroke-width="5" opacity=".55"/>
+    <path d="M0 262 C210 214 400 244 600 206 C800 170 980 228 1170 198 C1300 178 1390 192 1440 186 V400 H0Z" fill="#3a4290"/>
+    <path d="M0 262 C210 214 400 244 600 206 C800 170 980 228 1170 198 C1300 178 1390 192 1440 186" fill="none" stroke="#fff0e7" stroke-width="6" opacity=".75"/>
+  </svg></div>
+  <div class="top" aria-hidden="true"><svg viewBox="0 0 1440 190" preserveAspectRatio="xMidYMin slice" id="topsvg"></svg></div>
+  <img class="lk" src="assets/lockup.png" alt="История и котики">
+  <div class="head">
+    <h1>Новогодняя нарешка</h1>
+    <span class="pill">заданий ЕГЭ по истории</span>
+  </div>
+  <div class="wheelbox">
+    <svg viewBox="-280 -300 560 628" role="img" aria-label="Новогоднее колесо из девяти делений">
+      <defs><radialGradient id="hubg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#feac00"/><stop offset=".55" stop-color="#f36d15"/><stop offset="1" stop-color="#d95c0c"/></radialGradient></defs>
+      <ellipse cx="0" cy="314" rx="220" ry="18" fill="#1c2052" opacity=".35"/>
+      <path d="M-26 220 L-104 302 L-80 302 L-4 230Z M26 220 L104 302 L80 302 L4 230Z" fill="#1c2052"/>
+      <rect x="-148" y="294" width="296" height="22" rx="11" fill="#f36d15"/>
+      <path d="M-148 297 q30 -15 72 -6 q40 -12 78 -2 q40 -10 80 0 q30 -6 66 8 v4 h-296z" fill="#fff0e7"/>
+      <circle r="266" fill="#1c2052" opacity=".45" cx="0" cy="12"/>
+      <circle r="262" fill="#feac00"/>
+      <circle r="262" fill="none" stroke="#fefdfd" stroke-width="3"/>
+      <circle r="246" fill="none" stroke="#f36d15" stroke-width="4"/>
+      <circle r="246" fill="#fff0e7"/>
+      <g id="rot"><g id="segs"></g><g id="pegs"></g></g>
+      <path transform="translate(0 -46)" d="M-140 -200 q18 -26 58 -30 q30 -8 50 2 q30 -14 62 -6 q34 2 52 18 q28 2 40 22 q-20 -6 -38 2 q-24 -8 -44 0 q-30 -10 -56 0 q-28 -8 -54 2 q-26 -6 -44 4 q-14 -2 -26 -14z" fill="#fff0e7"/>
+      <g id="hub" tabindex="0" role="button" aria-label="Крутить колесо">
+        <circle class="pulse" r="74" fill="none" stroke="#feac00" stroke-width="10"/>
+        <circle r="80" fill="#1c2052" opacity=".35" cy="5"/>
+        <circle r="78" fill="#252a68"/>
+        <circle r="71" fill="#fff0e7"/>
+        <circle r="64" fill="url(#hubg)"/>
+        <ellipse cx="-14" cy="-30" rx="34" ry="16" fill="#fefdfd" opacity=".28" transform="rotate(-20 -14 -30)"/>
+        <g fill="#feac00"><path d="M-46 -6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M46 -6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+        <text class="hubt" text-anchor="middle" y="11">крути!</text></g>
+      <path d="M0 -240 L-22 -288 Q0 -303 22 -288Z" fill="#252a68" stroke="#fff0e7" stroke-width="5" stroke-linejoin="round"/>
+      <circle cy="-287" r="8" fill="#feac00"/>
+    </svg>
+  </div>
+  <img class="cat" src="assets/bb/cat_gift.webp" alt="">
+  <div class="props pl" aria-hidden="true"><svg viewBox="0 0 420 240" id="pl"></svg></div>
+  <div class="props pr" aria-hidden="true"><svg viewBox="0 0 420 240" id="pr"></svg></div>
+  <div class="layer drift" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <path d="M0 96 C90 64 170 82 250 70 C330 58 380 88 470 96 C600 108 700 100 820 102 C940 104 1030 92 1110 74 C1190 56 1290 68 1360 84 C1400 92 1430 90 1440 88 V200 H0Z" fill="#fff0e7"/>
+  </svg></div>
+  <canvas id="snowF" aria-hidden="true"></canvas>
+  <div class="ctrl">
+    <button class="chip go" id="spin" disabled>Крутить колесо</button>
+    <div class="chip" id="hint" aria-live="polite"></div>
+    <div class="chip" id="score"></div>
+    <button class="chip ghost" id="newg">Новая игра</button>
+  </div>
+</div>
+<div id="modal" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<div id="sur" hidden role="dialog" aria-modal="true" aria-label="Квакс в мешке"></div>
+<script>
+{
+const DATA=[{"id": "kn", "name": "Первые князья", "tasks": [{"n": 1, "q": "Установите соответствие между событиями и годами: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "6351", "lh": "СОБЫТИЯ", "rh": "ГОДА", "left": ["первый поход Олега на Константинополь", "битва русских с византийцами при Доростоле", "призвание Рюрика", "поход Олега на Киев"], "right": ["882 г.", "945 г.", "971 г.", "911 г.", "862 г.", "907 г."]}, {"n": 3, "q": "Установите соответствие между процессами (явлениями, событиями) и фактами, относящимися к этим процессам (явлениям, событиям): к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "4152", "lh": "ПРОЦЕССЫ (ЯВЛЕНИЯ, СОБЫТИЯ)", "rh": "ФАКТЫ", "left": ["русско-византийская война при Святославе", "налоговая реформа Ольги", "внешняя политика Олега", "объединение Северного и Южного центров восточных славян"], "right": ["введение уроков и погостов", "захват Киева", "убийство Игоря древлянами", "осада русской дружины крепости Доростол", "поход на Царьград", "переход от родовой общины к соседской"]}, {"n": 4, "q": "Заполните пустые ячейки таблицы, используя приведённый ниже список пропущенных элементов: для каждого пропуска, обозначенного буквой, выберите номер нужного элемента.", "a": "615924", "opts": ["970-е гг.", "Упомянутое в «Повести временных лет» призвание варяжского князя Трувора.", "р. Кама.", "р. Ока.", "Искоростень.", "Смерть великого князя киевского Святослава Игоревича.", "910-е гг.", "Упомянутое в «Повести временных лет» призвание варяжского князя Синеуса.", "940-е гг."], "heads": ["ГЕОГРАФИЧЕСКИЙ ОБЪЕКТ", "СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)", "ВРЕМЯ, КОГДА ПРОИЗОШЛО СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)"], "cells": ["пороги р. Днепр", "?А", "?Б", "?В", "Месть княгини Ольги древлянам", "?Г", "Изборск", "?Д", "860-е гг.", "?Е", "Подчинение великим князем Святославом племенного союза вятичей", "960-е гг."]}, {"n": 5, "q": "Установите соответствие между событиями и участниками этих событий: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "5213", "lh": "СОБЫТИЯ", "rh": "УЧАСТНИКИ", "left": ["поход на Царьград и получение выгодного договора с Византией в 911 г.", "разгром Хазарского каганата", "введение уроков и погостов", "заключение договора Руси с Византией в 944 г."], "right": ["Ольга", "Святослав Игоревич", "Игорь", "Владимир", "Олег", "Аскольд"]}]}, {"id": "ref", "name": "Реформы XIX века", "tasks": [{"n": 1, "q": "Установите соответствие между событиями и годами: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "2534", "lh": "СОБЫТИЯ", "rh": "ГОДА", "left": ["издание указа «о вольных хлебопашцах»", "введение всеобщей (всесословной) воинской повинности", "издание «чугунного устава»", "отмена крепостного права в России"], "right": ["1801 г.", "1803 г.", "1826 г.", "1861 г.", "1874 г.", "1882 г."]}, {"n": 4, "q": "Заполните пустые ячейки таблицы, используя приведённый ниже список пропущенных элементов: для каждого пропуска, обозначенного буквой, выберите номер нужного элемента.", "a": "617435", "opts": ["1810 г.", "Финляндия.", "Строительство первой железной дороги.", "1815 г.", "Прибалтийские губернии.", "Создание Государственного совета.", "Царство Польское.", "1825 г.", "Москва."], "heads": ["ГЕОГРАФИЧЕСКИЙ ОБЪЕКТ", "СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)", "ВРЕМЯ, КОГДА ПРОИЗОШЛО СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)"], "cells": ["Санкт-Петербург", "?А", "?Б", "?В", "Дарование конституции", "?Г", "Царское село", "?Д", "1837 г.", "?Е", "Отмена крепостного права", "1816-1819 гг."]}, {"n": 5, "q": "Установите соответствие между событиями и участниками этих событий: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "2631", "lh": "СОБЫТИЯ", "rh": "УЧАСТНИКИ", "left": ["учреждение III отделения Собственной Его Императорского Величества канцелярии", "реформа государственной деревни", "кодификация законов Российской империи", "подготовка земской реформы в период правления Александра II"], "right": ["П.А. Валуев", "А.Х. Бенкендорф", "М.М. Сперанский", "К.Ф. Рылеев", "А.А. Аракчеев", "П.Д. Киселёв"]}]}, {"id": "sw", "name": "Русско-шведские войны", "tasks": [{"n": 1, "q": "Установите соответствие между событиями и годами: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "1345", "lh": "СОБЫТИЯ", "rh": "ГОДА", "left": ["Невская битва", "Тявзинский мирный договор", "Полтавская битва", "Фридрихсгамский мирный договор"], "right": ["1240 г.", "1242 г.", "1595 г.", "1709 г.", "1809 г.", "1812 г."]}, {"n": 4, "q": "Заполните пустые ячейки таблицы, используя приведённый ниже список пропущенных элементов: для каждого пропуска, обозначенного буквой, выберите номер нужного элемента.", "a": "931746", "opts": ["1714 г.", "Нарва.", "морской бой между русским и шведским флотами.", "1240 г.", "Санкт-Петербург.", "подписание мирного договора между Русским царством и Швецией.", "р. Нева.", "1703 г.", "Плюсса."], "heads": ["ГЕОГРАФИЧЕСКИЙ ОБЪЕКТ", "СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)", "ВРЕМЯ, КОГДА ПРОИЗОШЛО СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)"], "cells": ["?А", "Заключение мирного договора со Швецией", "1583 г.", "м. Гангут", "?Б", "?В", "?Г", "Борьба Александра Невского с шведской агрессией", "?Д", "Столбово", "?Е", "1617 г."]}, {"n": 5, "q": "Установите соответствие между событиями и участниками этих событий: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "4261", "lh": "СОБЫТИЯ", "rh": "УЧАСТНИКИ", "left": ["Северная война", "Русско-шведская война 1656-1658 гг.", "Русско-шведская война 1808-1809 г.", "Невская битва"], "right": ["Александр Ярославич", "Алексей Михайлович", "Елизавета Петровна", "Б.П. Шереметьев", "Екатерина II", "А.А. Аракчеев"]}]}, {"id": "msk", "name": "Московские князья", "tasks": [{"n": 1, "q": "Установите соответствие между событиями и годами: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "3524", "lh": "СОБЫТИЯ", "rh": "ГОДА", "left": ["присоединение Пскова к Москве", "смерть Василия II Темного", "Куликовская битва", "битва на р. Воже"], "right": ["1354 г.", "1380 г.", "1510 г.", "1378 г.", "1462 г.", "1521 г."]}, {"n": 3, "q": "Установите соответствие между процессами (явлениями, событиями) и фактами, относящимися к этим процессам (явлениям, событиям): к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "4315", "lh": "ПРОЦЕССЫ (ЯВЛЕНИЯ, СОБЫТИЯ)", "rh": "ФАКТЫ", "left": ["возвышение Московского княжества", "борьба Москвы с Новгородской республикой", "освобождение Руси от ордынского владычества", "укрепление власти Ивана III"], "right": ["стояние на р. Угре", "поход Тохтамыша на Москву", "битва на р. Шелонь", "перенос митрополичьей кафедры в Москву", "появление титула «государь всея Руси»", "восстание в Твери"]}, {"n": 4, "q": "Заполните пустые ячейки таблицы, используя приведённый ниже список пропущенных элементов: для каждого пропуска, обозначенного буквой, выберите номер нужного элемента.", "a": "126387", "opts": ["Московско-новгородская битва, завершившаяся победой московского войска.", "р. Угра.", "Объединение войск русских княжеств перед выступлением к Куликову полю.", "1463 г.", "Ослепление Василия II Темного.", "1480 г.", "1485 г.", "Тверь.", "Смоленск."], "heads": ["ГЕОГРАФИЧЕСКИЙ ОБЪЕКТ", "СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)", "ВРЕМЯ, КОГДА ПРОИЗОШЛО СОБЫТИЕ (ЯВЛЕНИЕ, ПРОЦЕСС)"], "cells": ["р. Шелонь", "?А", "1471 г.", "?Б", "Противостояние войск Ивана III и хана Ахмата.", "?В", "Коломна", "?Г", "1380 г.", "?Д", "Присоединение города к Великому княжеству Московскому.", "?Е"]}, {"n": 5, "q": "Установите соответствие между событиями и участниками этих событий: к каждой позиции первого столбца подберите соответствующую позицию из второго столбца.", "a": "5132", "lh": "СОБЫТИЯ", "rh": "УЧАСТНИКИ", "left": ["подавление антиордынского восстания в Твери", "строительство белокаменного Московского Кремля", "ослепление Василия II", "присоединение Новгорода к Москве"], "right": ["Дмитрий Донской", "Иван III", "Дмитрий Шемяка", "Марко Руффо", "Иван Калита", "Иосиф Волоцкий"]}]}, {"id": "vs", "name": "Квакс в мешке", "tasks": [{"n": 2, "q": "Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.", "a": "213", "items": ["начало Нидерландской революции", "стояние на Угре", "Соляной бунт"], "d": ["1566 г.", "1480 г.", "1648 г."]}, {"n": 2, "q": "Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.", "a": "321", "items": ["«Культурная революция» в Китае", "Подписание Гюлистанского мирного договора между Россией и Персией", "учреждение Верховного тайного совета"], "d": ["1966–1976 гг.", "1813 г.", "1726 г."]}, {"n": 2, "q": "Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.", "a": "132", "items": ["захват Константинополя турками-османами", "провозглашение России империей", "битва при Молодях"], "d": ["1453 г.", "1721 г.", "1572 г."]}, {"n": 2, "q": "Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.", "a": "231", "items": ["убийство императора Александра II", "создание стрелецкого войска", "«Славная революция» в Англии"], "d": ["1881 г.", "1550 г.", "1688 г."]}, {"n": 2, "q": "Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.", "a": "213", "items": ["разгром Непобедимой армады", "освобождение русских земель от ордынской зависимости", "Швейцарский поход А.В. Суворова"], "d": ["1588 г.", "1480 г.", "1799 г."]}]}];
+const ORDER=[{p:0},{c:0},{p:1},{c:1},{p:2},{c:2},{p:3},{c:3},{p:4}];
+const COL=['#4c4e7f','#f5853b','#feb82a'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAXP={1:2,2:1,3:2,4:3,5:2};
+const maxOf=sec=>sec.tasks.reduce((a,t)=>a+MAXP[t.n],0);
+const grade=(t,v)=>{const a=t.a;let e=0;for(let i=0;i<a.length;i++)if(v[i]!==a[i])e++;
+  if(t.n===2)return e?0:1;if(t.n===4)return e===0?3:e===1?2:e===2?1:0;return e===0?2:e===1?1:0};
+let st={v:2,custom:['','','',''],played:{},rot:0};
+const KEY='nareshka-v2';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>({st}))};
+const label=i=>{const o=ORDER[i];return o.p===4?'Сюрприз':o.p!=null?DATA[o.p].name:st.custom[o.c]};
+const full=()=>st.custom.every(s=>s.trim());
+let spinning=false,tt=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
+function wrapLabel(t){const w=t.split(' ');const lines=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>13&&cur){lines.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)lines.push(cur);return lines.slice(0,3)}
+function drawWheel(){
+  const R=244,r0=80;let s='',pg='';
+  for(let i=0;i<9;i++){const a0=(-90+i*40)*Math.PI/180,a1=(-90+(i+1)*40)*Math.PI/180;
+    const p=`M${r0*Math.cos(a0)} ${r0*Math.sin(a0)}L${R*Math.cos(a0)} ${R*Math.sin(a0)}A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}L${r0*Math.cos(a1)} ${r0*Math.sin(a1)}A${r0} ${r0} 0 0 0 ${r0*Math.cos(a0)} ${r0*Math.sin(a0)}Z`;
+    const o=ORDER[i],txt=label(i),cust=o.c!=null,empty=cust&&!txt.trim(),mid=-90+i*40+20,col=COL[i%3];
+    const lines=wrapLabel(empty?'+ впиши тему':txt);const played=st.played[i]!=null;
+    s+=`<g class="seg${empty?' empty':''}${played?' played':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(empty?'Пустое деление: вписать тему':txt)}"><path d="${p}" fill="${col}"/>
+    <g transform="rotate(${mid})"><text x="164" text-anchor="middle" style="fill:${empty?'#252a68':col==='#feb82a'?'#252a68':'#fefdfd'}">${lines.map((l,k)=>`<tspan x="164" dy="${k?17:-(lines.length-1)*8.5+5}">${esc(l)}</tspan>`).join('')}</text>${played?`<g transform="translate(218 0)"><circle r="11" fill="#fefdfd"/><circle r="6" fill="#252a68"/></g>`:''}</g></g>`;
+    pg+=`<circle cx="${(R+10)*Math.cos(a0)}" cy="${(R+10)*Math.sin(a0)}" r="6.5" fill="#fefdfd" stroke="#252a68" stroke-width="2.5"/>`}
+  $('#segs').innerHTML=s;$('#pegs').innerHTML=pg;
+  $('#rot').style.transform=`rotate(${st.rot}deg)`;
+  document.querySelectorAll('.seg').forEach(g=>{const act=()=>{if(spinning)return;const i=+g.dataset.i,o=ORDER[i];
+      if(o.c!=null)openEdit(o.c);else toast(o.p===4?'Сюрприз! Что внутри — узнаешь, только когда колесо остановится здесь.':`«${DATA[o.p].name}» — готовое поле с тестом. Задания откроются, когда колесо остановится здесь.`)};
+    g.onclick=act;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}});
+}
+function status(){
+  const left=ORDER.map((_,i)=>i).filter(i=>st.played[i]==null);
+  $('#spin').disabled=!full()||!left.length||spinning;$('#hub').classList.toggle('ready',full()&&left.length>0&&!spinning);
+  const need=st.custom.filter(s=>!s.trim()).length;
+  $('#hint').textContent=need?`Впиши темы в пустые деления — осталось ${need}`:left.length?(spinning?'Крутится…':`Осталось делений: ${left.length} из 9`):'Все деления сыграны!';
+  let got=0,mx=0;ORDER.forEach((o,i)=>{if(o.p!=null&&st.played[i]!=null){got+=st.played[i];mx+=maxOf(DATA[o.p])}});
+  $('#score').innerHTML=mx?`набрано <b>${got}</b> из ${mx}`:'';
+}
+function spin(){
+  if(spinning)return;if(!full()){toast('Сначала впиши темы во все пустые деления');return}
+  const left=ORDER.map((_,i)=>i).filter(i=>st.played[i]==null);if(!left.length)return;
+  const s=left[Math.floor(Math.random()*left.length)],jit=Math.random()*24-12;
+  const target=-(s*40+20)+jit;const cur=st.rot;const base=cur-((cur%360)+360)%360;let next=base+360*6+((target%360)+360)%360;if(next-cur<360*5)next+=360;
+  st.rot=next;spinning=true;status();
+  const done=()=>{spinning=false;save();status();const o=ORDER[s];o.p===4?surprise(s):o.p!=null?openTest(o.p,false,s):openExplain(s)};
+  $('#rot').style.transform=`rotate(${st.rot}deg)`;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else setTimeout(done,5500);
+}
+$('#spin').onclick=spin;$('#hub').onclick=spin;$('#hub').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spin()}};
+$('#newg').onclick=()=>{st.played={};save();drawWheel();status()};
+const M=$('#modal');let tmr=null,cur=null;
+const close=()=>{clearInterval(tmr);tmr=null;cur=null;M.hidden=true;M.innerHTML='';drawWheel();status()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){if(cur&&cur.started&&!cur.finished)finish();else close()}});
+function surprise(i){const el=$('#sur');el.hidden=false;
+  const cf=Array.from({length:40},(_,k)=>`<i class="cf" style="left:${(k*53)%100}%;background:${['#feac00','#f36d15','#fff0e7','#fefdfd'][k%4]};animation-duration:${2.4+(k%7)*.35}s;animation-delay:${(k%10)*.12}s"></i>`).join('');
+  el.innerHTML=`<div class="rays"></div>${cf}<div class="bag"><img class="kv" src="assets/bb/cat_books.webp" alt=""><svg viewBox="0 0 300 260">
+   <ellipse cx="150" cy="250" rx="120" ry="12" fill="#14183f" opacity=".45"/>
+   <path d="M40 120 C20 170 30 240 150 244 C270 240 280 170 260 120 C250 96 220 88 150 88 C80 88 50 96 40 120Z" fill="#f36d15"/>
+   <path d="M60 130 C48 170 56 222 150 226 C240 222 250 170 240 130" fill="none" stroke="#c4560f" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+   <path d="M70 100 C60 70 90 50 150 50 C210 50 240 70 230 100 C200 114 100 114 70 100Z" fill="#c4560f"/>
+   <path d="M66 104 C110 124 190 124 234 104" stroke="#feac00" stroke-width="10" fill="none" stroke-linecap="round"/>
+   <path d="M218 108 q36 6 40 40 q-20 -8 -40 -6z" fill="#feac00"/>
+   <text x="150" y="190" text-anchor="middle" font-family="Lazydog,Nunito,sans-serif" font-size="46" fill="#fff0e7">?</text></svg></div>
+   <h2>Квакс в мешке!</h2><p>5 заданий по всеобщей истории · 15 минут</p><button class="btn b-or" id="sgo">Открыть мешок</button>`;
+  const go=()=>{el.hidden=true;el.innerHTML='';openTest(4,false,i);startTest()};$('#sgo').onclick=go;$('#sgo').focus();}
+function openEdit(c){
+  M.hidden=false;M.innerHTML=`<div class="box narrow" role="dialog" aria-modal="true" aria-label="Тема деления"><div class="mh"><h2>Впиши тему</h2><button class="x" aria-label="Закрыть">×</button></div><div class="mb edit"><img src="assets/bb/cat_tea.webp" alt=""><p>Эта тема выпадет как «Объясни тему»</p><input id="topic" maxlength="40" placeholder="например, Смутное время" value="${esc(st.custom[c])}"><button class="btn b-or" id="savet">Сохранить</button></div></div>`;
+  const inp=$('#topic');inp.focus();inp.select();
+  const ok=()=>{st.custom[c]=inp.value.trim();save();close()};
+  $('#savet').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};M.querySelector('.x').onclick=close;
+}
+function openExplain(i){
+  M.hidden=false;M.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Объясни тему"><div class="mh"><h2>Объясни тему</h2><button class="x" aria-label="Закрыть">×</button></div><div class="mb"><div class="explain"><img src="assets/bb/cat_explain.webp" alt=""><div class="topic">${esc(label(i))}</div><p>Маша объясняет тему</p><button class="btn b-or" id="ok">Готово</button></div></div></div>`;
+  const fin=()=>{st.played[i]=0;save();close()};M.querySelector('#ok').onclick=fin;M.querySelector('.x').onclick=fin;M.querySelector('#ok').focus();
+}
+const SECI=['i_fort','i_quill','i_map','i_crown','i_globe'],TI={1:'i_cal',2:'i_hour',3:'i_check',4:'i_scroll',5:'i_cards'};
+function taskHTML(t,k){
+  const L='АБВГДЕ';let body='';
+  if(t.n===1||t.n===3||t.n===5)body=`<div class="cols"><div><h4>${esc(t.lh)}</h4><ol>${t.left.map((x,j)=>`<li><b>${L[j]})</b>${esc(x)}</li>`).join('')}</ol></div><div><h4>${esc(t.rh)}</h4><ol>${t.right.map((x,j)=>`<li><b>${j+1})</b>${esc(x)}</li>`).join('')}</ol></div></div>`;
+  else if(t.n===2)body=`<div class="cols" style="grid-template-columns:1fr"><ol>${t.items.map((x,j)=>`<li><b>${j+1})</b>${esc(x)}</li>`).join('')}</ol></div>`;
+  else{const rows=[];for(let r=0;r<4;r++)rows.push(t.cells.slice(r*3,r*3+3));
+    body=`<div class="tbl"><table><tr>${t.heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c[0]==='?'?`<span class="gap">${esc(c.slice(1))}</span>`:esc(c)}</td>`).join('')}</tr>`).join('')}</table></div><div class="opt"><h4>ПРОПУЩЕННЫЕ ЭЛЕМЕНТЫ</h4><ol>${t.opts.map((x,j)=>`<li><b>${j+1})</b>${esc(x)}</li>`).join('')}</ol></div>`}
+  const labs=t.n===2?['1','2','3']:L.slice(0,t.a.length).split('');
+  return `<div class="task" data-k="${k}"><img class="ti" src="assets/bb/${TI[t.n]}.webp" alt=""><div class="tq"><span class="tn">Задание ${t.n}</span><span class="tp">${MAXP[t.n]} ${MAXP[t.n]===1?'балл':'балла'}</span></div><p class="q">${esc(t.q)}</p>${body}
+  <div class="ans"><div class="cells">${labs.map((l,j)=>`<label class="cell"><span>${t.n===2?'':l}</span><input inputmode="numeric" maxlength="1" id="t${k}c${j}" aria-label="Задание ${k+1}, ${t.n===2?'место '+(j+1):'ячейка '+l}"><i></i></label>`).join('')}</div><button class="sm chk" data-k="${k}">Проверить</button><span class="res" id="r${k}"></span></div></div>`;
+}
+function openTest(p,preview,i){
+  const d=DATA[p];cur={p,preview,i,started:preview,finished:false,pts:{},checked:{}};
+  M.hidden=false;
+  const head=`<div class="mh"><img class="hi" src="assets/bb/${SECI[p]}.webp" alt=""><h2>${esc(d.name)}${preview?' · просмотр':''}</h2>${preview?'':'<span class="timer"><img src="assets/bb/i_hour.webp" alt=""><span id="tm">15:00</span></span>'}<span class="tot" id="tot"></span><button class="x" aria-label="Закрыть">×</button></div>`;
+  if(!preview){M.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="${esc(d.name)}">${head}<div class="mb" id="mb"><img class="mdeco" src="assets/bb/i_branch.webp" alt=""><div class="intro"><img src="assets/bb/${p===4?'cat_books':'cat_book'}.webp" alt=""><div><h3>Выпало: ${esc(d.name)}</h3><p>${d.tasks.length} заданий ЕГЭ${p===4?' по всеобщей истории':''}, до ${maxOf(d)} баллов. На всё — 15 минут. Ответы проверяются сразу по системе оценивания ЕГЭ.</p><button class="btn b-or" id="go">Начать</button></div></div></div></div>`;
+    M.querySelector('#go').onclick=()=>startTest();M.querySelector('.x').onclick=()=>{cur.started?finish():close()};M.querySelector('#go').focus();return}
+  M.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="${esc(d.name)}">${head}<div class="mb" id="mb"></div></div>`;M.querySelector('.x').onclick=close;renderTasks();
+}
+function renderTasks(){
+  const d=DATA[cur.p];$('#mb').innerHTML=d.tasks.map(taskHTML).join('')+`<div class="sumbar"><img class="sg" src="assets/bb/i_gifts.webp" alt=""><span>Итого: <b id="sum">0</b> из ${maxOf(d)}</span><button class="btn b-nv" id="fin">${cur.preview?'Закрыть':'Завершить'}</button></div>`;
+  $('#mb').querySelectorAll('.chk').forEach(b=>b.onclick=()=>check(+b.dataset.k));
+  $('#mb').querySelectorAll('.cell input').forEach(inp=>{inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(-1);if(inp.value){const n=inp.closest('.cells').querySelectorAll('input');const a=[...n];const j=a.indexOf(inp);if(a[j+1])a[j+1].focus()}};
+    inp.onkeydown=e=>{if(e.key==='Backspace'&&!inp.value){const a=[...inp.closest('.cells').querySelectorAll('input')];const j=a.indexOf(inp);if(a[j-1]){a[j-1].focus();a[j-1].value='';e.preventDefault()}}if(e.key==='Enter')check(+inp.id.match(/t(\d+)/)[1])}});
+  $('#fin').onclick=()=>cur.preview?close():finish();upd();
+}
+function startTest(){cur.started=true;cur.end=Date.now()+15*60000;renderTasks();const f=$('#mb').querySelector('.cell input');f&&f.focus();
+  const tick=()=>{const s=Math.max(0,Math.round((cur.end-Date.now())/1000));const el=$('#tm');if(el){el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');el.parentElement.classList.toggle('low',s<=60)}if(s<=0)finish()};tick();tmr=setInterval(tick,500)}
+function check(k){
+  if(!cur||cur.finished&&cur.checked[k])return;const t=DATA[cur.p].tasks[k];const ins=[...document.querySelectorAll(`[data-k="${k}"] .cell input`)];
+  const v=ins.map(x=>x.value);const pts=grade(t,v);cur.pts[k]=pts;cur.checked[k]=true;
+  ins.forEach((x,j)=>{x.disabled=true;x.classList.add(v[j]===t.a[j]?'ok':'bad');x.nextElementSibling.textContent=v[j]===t.a[j]?'':t.a[j]});
+  const r=$('#r'+k);r.textContent=pts+' из '+MAXP[t.n]+(pts===MAXP[t.n]?' — верно!':' · ответ: '+t.a);r.className='res '+(pts===MAXP[t.n]?'full':pts?'part':'zero');
+  if(t.d){const o=t.a.split('').map(c=>+c-1);document.querySelector(`.task[data-k="${k}"]`).insertAdjacentHTML('beforeend',`<div class="expl"><h4>Что когда было</h4><div class="tl">${o.map(j=>`<div class="ev"><b>${esc(t.d[j])}</b><span>${esc(t.items[j])}</span></div>`).join('<i class="arr">→</i>')}</div></div>`)}
+  document.querySelector(`.chk[data-k="${k}"]`).disabled=true;upd();
+}
+function upd(){const s=Object.values(cur.pts).reduce((a,b)=>a+b,0);const e=$('#sum');if(e)e.textContent=s;const tt=$('#tot');if(tt)tt.textContent=Object.keys(cur.checked).length+' из '+DATA[cur.p].tasks.length+' проверено'}
+function finish(){
+  if(!cur||cur.finished)return;clearInterval(tmr);tmr=null;
+  if(!cur.started){close();return}
+  DATA[cur.p].tasks.forEach((_,k)=>{if(!cur.checked[k])check(k)});cur.finished=true;
+  const s=Object.values(cur.pts).reduce((a,b)=>a+b,0);st.played[cur.i]=s;save();
+  const tm=$('#tm');if(tm)tm.textContent='стоп';
+  const b=$('#fin');b.textContent='На колесо';b.onclick=close;M.querySelector('.x').onclick=close;
+  const sb=document.querySelector('.sumbar');sb.querySelector('.sg')?.remove();if(s===maxOf(DATA[cur.p]))sb.insertAdjacentHTML('afterbegin','<img src="assets/bb/i_medal.webp" alt="" style="width:64px">');sb.insertAdjacentHTML('afterbegin',`<img src="assets/bb/${s===maxOf(DATA[cur.p])?'cat_gift':s?'cat_tea':'cat_dizzy'}.webp" alt="" style="width:90px">`);
+  sb.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ---------- scene ----------
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+// ---------- snowflake design ----------
+function design(){
+  const type=pick(['dend','fern','sector','plate','dend','fern']);
+  const br=[];let t=type==='plate'?.5:type==='sector'?.42:.16;
+  while(t<.9){const len=(1-t)*rnd(.28,.58)*(type==='fern'?1.15:1);br.push({t,len,w:rnd(.034,.052),sub:type==='plate'||len<.1?0:rnd(.55,1),plate:Math.random()<.14});t+=rnd(.07,.13)*(type==='fern'?.8:1)}
+  return{type,spW:rnd(.05,.066),core:type==='plate'?rnd(.36,.46):type==='sector'?rnd(.3,.4):rnd(.07,.13),tip:Math.random()<.45,br,dots:Math.floor(rnd(2,7))}}
+function render(d,S){
+  const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);
+  const k=S*.46,segs=[],hexes=[];
+  const seg=(x0,y0,a,len,w1,w2)=>{segs.push([x0,y0,a,len,w1,w2]);return[x0+Math.sin(a)*len,y0-Math.cos(a)*len]};
+  seg(0,0,0,k,d.spW*k,d.spW*.35*k);
+  for(const b of d.br){const y=-b.t*k;
+    for(const s of [-1,1]){const a=s*Math.PI/3,L=b.len*k;const [ex,ey]=seg(0,y,a,L,b.w*k,b.w*.3*k);
+      if(b.sub){const m=Math.max(2,Math.floor(L/(k*.085)));for(let j=1;j<m;j++){const f=j/m,bx=Math.sin(a)*L*f,by=y-Math.cos(a)*L*f,sl=L*(1-f)*.26*b.sub;
+        for(const q of [-1,1])seg(bx,by,a+q*Math.PI/3,sl,b.w*k*.55,b.w*k*.2)}}
+      if(b.plate&&!b.sub)hexes.push([ex,ey,b.w*k*1.5])}}
+  if(d.tip)hexes.push([0,-k+d.spW*k*.4,d.spW*k*1.8]);
+  const LX=-.55,LY=-.83;
+  const shade=(nx,ny,al)=>{const v=Math.max(0,Math.min(1,.5+.62*(nx*LX+ny*LY)));return`rgba(${Math.round(140+115*v)},${Math.round(165+90*v)},${Math.round(218+37*v)},${al})`};
+  const rotp=(px,py,r)=>[px*Math.cos(r)-py*Math.sin(r),px*Math.sin(r)+py*Math.cos(r)];
+  const poly=(pts,fill)=>{x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath();x.fillStyle=fill;x.fill()};
+  // silhouette
+  const arm=new Path2D();
+  for(const [x0,y0,a,len,w1,w2] of segs){const dx=Math.sin(a),dy=-Math.cos(a),nx=-dy,ny=dx,x1=x0+dx*len,y1=y0+dy*len;
+    arm.moveTo(x0+nx*w1/2,y0+ny*w1/2);arm.lineTo(x1+nx*w2/2,y1+ny*w2/2);arm.lineTo(x1+dx*w2*.8,y1+dy*w2*.8);arm.lineTo(x1-nx*w2/2,y1-ny*w2/2);arm.lineTo(x0-nx*w1/2,y0-ny*w1/2);arm.closePath()}
+  for(const [hx,hy,r] of hexes){for(let i=0;i<6;i++){const aa=i*Math.PI/3;i?arm.lineTo(hx+Math.cos(aa)*r,hy+Math.sin(aa)*r):arm.moveTo(hx+r,hy)}arm.closePath()}
+  const sil=new Path2D();for(let i=0;i<6;i++)sil.addPath(arm,new DOMMatrix().rotate(i*60));
+  const coreP=new Path2D();for(let i=0;i<6;i++){const aa=i*Math.PI/3-Math.PI/2,r=d.core*k;i?coreP.lineTo(Math.cos(aa)*r,Math.sin(aa)*r):coreP.moveTo(Math.cos(aa)*r,Math.sin(aa)*r)}coreP.closePath();sil.addPath(coreP);
+  x.save();x.shadowColor='rgba(80,110,180,.4)';x.shadowBlur=S*.022;x.shadowOffsetX=S*.007;x.shadowOffsetY=S*.014;x.fillStyle='rgba(225,236,252,.75)';x.fill(sil);x.restore();
+  // faceted prisms
+  const hexFacets=(cx,cy,r,rot,al,tilt)=>{for(let i=0;i<6;i++){const a1=i*Math.PI/3+tilt,a2=a1+Math.PI/3,mid=(a1+a2)/2;
+    const [nx,ny]=rotp(Math.cos(mid),Math.sin(mid),rot);poly([[cx,cy],[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r],[cx+Math.cos(a2)*r,cy+Math.sin(a2)*r]].map(p=>rotp(p[0],p[1],rot)),shade(nx,ny,al))}};
+  for(let i=0;i<6;i++){const rot=i*Math.PI/3;
+    for(const [x0,y0,a,len,w1,w2] of segs){const dx=Math.sin(a),dy=-Math.cos(a),nx=-dy,ny=dx,x1=x0+dx*len,y1=y0+dy*len,tx=x1+dx*w2*.8,ty=y1+dy*w2*.8;
+      for(const sd of [1,-1]){const [wx,wy]=rotp(nx*sd,ny*sd,rot);
+        poly([[x0,y0],[x0+sd*nx*w1/2,y0+sd*ny*w1/2],[x1+sd*nx*w2/2,y1+sd*ny*w2/2],[tx,ty]].map(p=>rotp(p[0],p[1],rot)),shade(wx,wy,.93))}}
+    for(const [hx,hy,r] of hexes){const [cx,cy]=[hx,hy];x.save();x.rotate(0);hexFacets(...[cx,cy].map(v=>v),r,rot,.9,0);x.restore()}}
+  hexFacets(0,0,d.core*k,0,.9,-Math.PI/2);hexFacets(0,0,d.core*k*.6,0,.85,-Math.PI/2);hexFacets(0,0,d.core*k*.28,0,.9,-Math.PI/2);
+  // iridescence + specular
+  const rot0=rnd(0,6.28),iri=(a)=>{if(!x.createConicGradient){const l=x.createLinearGradient(-k,-k,k,k);l.addColorStop(0,`rgba(255,200,230,${a})`);l.addColorStop(.5,`rgba(190,235,255,${a})`);l.addColorStop(1,`rgba(215,200,255,${a})`);return l}
+    const g=x.createConicGradient(rot0,0,0);[[0,'255,196,226'],[.17,'255,226,196'],[.33,'206,248,222'],[.5,'190,232,255'],[.67,'206,200,255'],[.83,'246,196,255'],[1,'255,196,226']].forEach(([o,cl])=>g.addColorStop(o,`rgba(${cl},${a})`));return g};
+  x.save();x.clip(sil);x.fillStyle=iri(.24);x.fillRect(-k,-k,2*k,2*k);
+  const sp=x.createLinearGradient(-k*.9,-k*.9,k*.4,k*.4);sp.addColorStop(0,'rgba(255,255,255,.5)');sp.addColorStop(.42,'rgba(255,255,255,0)');sp.addColorStop(.6,'rgba(255,255,255,.3)');sp.addColorStop(.68,'rgba(255,255,255,0)');x.fillStyle=sp;x.fillRect(-k,-k,2*k,2*k);x.restore();
+  // crisp edges
+  x.lineJoin='round';x.strokeStyle='rgba(105,138,200,.55)';x.lineWidth=Math.max(.6,S*.0016);x.stroke(sil);
+  x.strokeStyle=iri(.8);x.lineWidth=Math.max(.45,S*.001);x.stroke(sil);
+  // crest highlights
+  x.strokeStyle='rgba(255,255,255,.95)';x.lineCap='round';x.lineWidth=Math.max(.5,S*.0018);
+  for(let i=0;i<6;i++){x.save();x.rotate(i*Math.PI/3);x.beginPath();for(const [x0,y0,a,len] of segs){x.moveTo(x0,y0);x.lineTo(x0+Math.sin(a)*len*.96,y0-Math.cos(a)*len*.96)}x.stroke();x.restore()}
+  x.fillStyle='rgba(130,160,215,.5)';for(let i=0;i<d.dots;i++){const a=rnd(0,6.28),r=rnd(.15,.8)*d.core*k;x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,S*rnd(.002,.005),0,6.28);x.fill()}
+  x.beginPath();x.arc(0,0,S*.006,0,6.28);x.fillStyle='#fff';x.fill();
+  return c}
+
+const SC=$('#scene');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#stars').innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${(i*67+13)%100}%;top:${(i*37)%55}%;animation-delay:-${(i*0.7)%3.2}s;transform:scale(${.6+((i*7)%10)/12})"></i>`).join('');
+const R2=(n,s=1)=>Math.round(n*s)/s;
+// fir branch: stem from (x0,y0) to (x1,y1) with curvature, needles both sides, snow on top
+function fir(x0,y0,x1,y1,bend,size,seed){let o='';let r=seed;const rn=()=>{r=(r*9301+49297)%233280;return r/233280};
+  const cx=(x0+x1)/2+bend*(y1-y0)*.3,cy=(y0+y1)/2-bend*(x1-x0)*.3;const P=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1];
+  o+=`<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" stroke="#4a2b18" stroke-width="${size*.22}" fill="none" stroke-linecap="round"/>`;
+  const N=Math.round(Math.hypot(x1-x0,y1-y0)/(size*.2));const cols=['#173f3a','#1f4f47','#2a6358','#1b4842','#235a50'];
+  for(let k=0;k<N;k++){const t=k/N,[px,py]=P(t),[qx,qy]=P(Math.min(1,t+.01));const a=Math.atan2(qy-py,qx-px);const len=size*(0.55+0.45*Math.sin(Math.PI*Math.min(1,t*1.15)))*(0.85+rn()*.3);
+    for(const sd of [-1,1]){const aa=a+sd*(0.9+rn()*.25);o+=`<path d="M${R2(px)} ${R2(py)}l${R2(Math.cos(aa)*len)} ${R2(Math.sin(aa)*len)}" stroke="${cols[(k*2+(sd>0?1:0))%5]}" stroke-width="${R2(size*.09+1,10)}" stroke-linecap="round"/>`}
+  }
+  const dy=-size*.16;o+=`<path d="M${x0} ${y0+dy}Q${cx} ${cy+dy} ${x1} ${y1+dy}" stroke="#fff0e7" stroke-width="${R2(size*.24)}" stroke-linecap="round" fill="none" stroke-dasharray="${R2(size*.8)} ${R2(size*1.1)} ${R2(size*1.4)} ${R2(size*.9)}" opacity=".85"/><path d="M${x0} ${y0+dy-size*.05}Q${cx} ${cy+dy-size*.05} ${x1} ${y1+dy-size*.05}" stroke="#fefdfd" stroke-width="${R2(size*.12)}" stroke-linecap="round" fill="none" stroke-dasharray="${R2(size*.6)} ${R2(size*1.2)}"/>`;
+  return o}
+function bauble(x,y,r,col,str){const hi=col==='#252a68'?'#4a52a3':'#fefdfd';return `<line x1="${x}" y1="${y-str}" x2="${x}" y2="${y-r}" stroke="#feac00" stroke-width="1.5"/><rect x="${x-r*.28}" y="${y-r-r*.3}" width="${r*.56}" height="${r*.35}" rx="2" fill="#feac00"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><path d="M${x-r} ${y} q${r} ${r*.45} ${2*r} 0" stroke="${col==='#feac00'?'#f36d15':'#feac00'}" stroke-width="${r*.16}" fill="none" opacity=".9"/><ellipse cx="${x-r*.35}" cy="${y-r*.38}" rx="${r*.22}" ry="${r*.14}" fill="${hi}" opacity=".75" transform="rotate(-35 ${x-r*.35} ${y-r*.38})"/>`}
+(()=>{let o='';
+  // garland wire across with chasing bulbs (drawn first, behind branches)
+  const W=1440;const pts=[];let wire='M150 30';const swags=[[150,30,520,24,335,70],[520,24,920,24,720,74],[920,24,1290,30,1105,70]];
+  swags.forEach(([ax,ay,bx,by,mx,my])=>{wire+=` Q${mx} ${2*my-(ay+by)/2} ${bx} ${by}`;for(let j=1;j<9;j++){const t=j/9,cx=mx,cy=2*my-(ay+by)/2;pts.push([(1-t)*(1-t)*ax+2*(1-t)*t*cx+t*t*bx,(1-t)*(1-t)*ay+2*(1-t)*t*cy+t*t*by])}});
+  o+=`<path d="${wire}" fill="none" stroke="#14183f" stroke-width="2.5"/>`;
+  const bc=['#feac00','#f36d15','#fff0e7'];
+  pts.forEach(([x,y],i)=>{const c=bc[i%3],d=(i*0.16).toFixed(2);
+    o+=`<circle class="halo" cx="${R2(x)}" cy="${R2(y+14)}" r="15" fill="${c}" style="animation-delay:${d}s;filter:blur(5px)"/><rect x="${R2(x-3.5)}" y="${R2(y)}" width="7" height="6" rx="1.5" fill="#14183f"/><ellipse class="bulb" cx="${R2(x)}" cy="${R2(y+14)}" rx="6" ry="9.5" fill="${c}" style="animation-delay:${d}s"/>`});
+  // corner fir branches
+  o+=fir(-30,-10,330,40,.35,38,7)+fir(-20,40,250,120,-.25,30,11)+fir(60,-20,520,10,.2,30,5);
+  o+=fir(1470,-10,1110,40,-.35,38,13)+fir(1460,40,1190,120,.25,30,17)+fir(1380,-20,920,10,-.2,30,19);
+  o+=bauble(250,112,15,'#f36d15',40)+bauble(120,142,12,'#feac00',50)+bauble(395,70,11,'#252a68',30);
+  o+=bauble(1190,112,15,'#feac00',40)+bauble(1320,142,12,'#f36d15',50)+bauble(1045,70,11,'#fff0e7',30);
+  $('#topsvg').innerHTML=o})();
+// gifts and a small fir tree on the snow
+function gift(x,y,w,h,box,rib,side){const lid=h*.2;return `<ellipse cx="${x+w/2}" cy="${y+h+4}" rx="${w*.62}" ry="7" fill="#1c2052" opacity=".25"/>
+  <rect x="${x}" y="${y+lid*.6}" width="${w}" height="${h-lid*.6}" rx="4" fill="${box}"/><rect x="${x+w*.72}" y="${y+lid*.6}" width="${w*.28}" height="${h-lid*.6}" rx="4" fill="#1c2052" opacity=".18"/>
+  <rect x="${x+w*.44}" y="${y}" width="${w*.12}" height="${h}" fill="${rib}"/><rect x="${x-4}" y="${y}" width="${w+8}" height="${lid}" rx="5" fill="${box}"/><rect x="${x-4}" y="${y+lid-5}" width="${w+8}" height="5" fill="#1c2052" opacity=".18"/>
+  <rect x="${x+w*.44}" y="${y}" width="${w*.12}" height="${lid}" fill="${rib}"/>
+  <path d="M${x-4} ${y+4} q${w*.25} -10 ${w*.5} -2 q${w*.3} -9 ${w*.5+8} 2 v4 h-${w+8}z" fill="#fff0e7"/>
+  <path d="M${x+w/2} ${y-2} c-${w*.28} -${w*.24} -${w*.36} ${w*.02} -${w*.06} ${w*.02}z M${x+w/2} ${y-2} c${w*.28} -${w*.24} ${w*.36} ${w*.02} ${w*.06} ${w*.02}z" fill="${rib}" stroke="#1c2052" stroke-opacity=".2"/><circle cx="${x+w/2}" cy="${y-1}" r="${w*.05}" fill="${rib}"/>`}
+function tree(x,y,s){let o=`<ellipse cx="${x}" cy="${y+6}" rx="${70*s}" ry="9" fill="#1c2052" opacity=".25"/><rect x="${x-8*s}" y="${y-24*s}" width="${16*s}" height="${28*s}" fill="#4a2b18"/>`;
+  const tiers=[[150,0],[118,-46],[86,-88],[56,-124]];const g=['#173f3a','#1f4f47','#2a6358','#1f4f47'];
+  tiers.forEach(([w,dy],i)=>{const by=y-20*s+dy*s,ty=by-64*s;o+=`<path d="M${x-w/2*s} ${by} Q${x} ${by+10*s} ${x+w/2*s} ${by} L${x} ${ty}Z" fill="${g[i]}"/><path d="M${x-w/2*s} ${by} Q${x} ${by+10*s} ${x+w/2*s} ${by} l-${10*s} -${8*s} Q${x} ${by+2*s} ${x-w/2*s+10*s} ${by-8*s}Z" fill="#fff0e7" opacity=".9"/>`});
+  const bb=[[-40,-34,'#f36d15'],[34,-40,'#feac00'],[-14,-78,'#fff0e7'],[22,-110,'#f36d15'],[-20,-140,'#feac00'],[44,-12,'#252a68']];
+  bb.forEach(([dx,dy,c])=>o+=`<circle cx="${x+dx*s}" cy="${y+dy*s}" r="${6.5*s}" fill="${c}"/><circle cx="${x+dx*s-2*s}" cy="${y+dy*s-2*s}" r="${2*s}" fill="#fefdfd" opacity=".7"/>`);
+  const sy=y-20*s-124*s-66*s;o+=`<path d="M${x} ${sy-16*s} l${5*s} ${11*s} l${12*s} ${1*s} l-${9*s} ${8*s} l${3*s} ${12*s} l-${11*s} -${7*s} l-${11*s} ${7*s} l${3*s} -${12*s} l-${9*s} -${8*s} l${12*s} -${1*s}z" fill="#feac00" stroke="#f36d15" stroke-width="2"/>`;return o}
+const lip=`<path d="M-20 240 C40 222 120 230 200 224 C280 218 360 228 440 222 V260 H-20Z" fill="#fff0e7"/>`;
+$('#pl').innerHTML=gift(150,120,110,104,'#252a68','#f36d15')+gift(268,150,92,76,'#f36d15','#feac00')+gift(40,160,96,66,'#feac00','#252a68')+gift(206,186,64,42,'#fff0e7','#f36d15')+lip;
+$('#pr').innerHTML=tree(300,228,1)+gift(60,132,108,94,'#f36d15','#fff0e7')+gift(150,168,84,58,'#252a68','#feac00')+gift(8,176,60,50,'#fff0e7','#252a68')+lip;
+// snow
+let dpr=Math.min(devicePixelRatio||1,2);
+const sizeC=c=>{const r=SC.getBoundingClientRect();c.width=r.width*dpr;c.height=r.height*dpr;c._w=r.width;c._h=r.height};
+const cB=$('#snowB'),xB=cB.getContext('2d'),cF=$('#snowF'),xF=cF.getContext('2d');
+const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);sizeC(cB);sizeC(cF)};resize();addEventListener('resize',resize);
+const mk=(front)=>{const z=front?rnd(.7,1):Math.random();const s=front?rnd(24,46):4+z*z*24;const p={x:rnd(-.05,1.05)*cB._w,y:rnd(-.1,1)*cB._h,z,s,vy:front?rnd(34,60):8+z*32,sw:rnd(.4,1.3),ph:rnd(0,6.3),r:rnd(0,6.3),vr:rnd(-.4,.4),front};p.img=render(design(),Math.max(48,Math.min(200,Math.round(s*dpr*1.5))));return p};
+const PB=[];for(let i=0;i<42;i++)PB.push(mk(false));const PF=[];for(let i=0;i<4;i++)PF.push(mk(true));
+let last=performance.now(),T=0;
+function draw(x,c,P,dt,front){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,c._w,c._h);
+  for(const p of P){if(!reduce){p.y+=p.vy*dt;p.x+=Math.sin(T*p.sw+p.ph)*10*dt*(.5+p.z);p.r+=p.vr*dt}
+    if(p.y>c._h+60)Object.assign(p,mk(p.front),{y:-60});
+    x.save();x.globalAlpha=front?.5:.45+p.z*.55;x.translate(p.x,p.y);x.rotate(p.r);x.drawImage(p.img,-p.s/2,-p.s/2,p.s,p.s);x.restore()}}
+cF.style.filter='blur(2px)';
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;draw(xB,cB,PB,dt,false);draw(xF,cF,PF,dt,true);requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+const start=d=>{let s=d&&d.st;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(s&&s.v===2&&Array.isArray(s.custom))st=Object.assign(st,s);drawWheel();status()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
